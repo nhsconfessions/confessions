@@ -6,10 +6,9 @@ Tuy nhiên, có một điều chúng mình muốn bạn lưu ý: **ẩn danh tr�
 
 Một vài thông tin bạn nên biết:
 
-- Nội dung confession, bình luận và góp ý được xử lý, lưu trữ thông qua các dịch vụ bên thứ ba, trong đó có Supabase.
+- Nội dung confession, bình luận và góp ý được xử lý, lưu trữ thông qua các dịch vụ bên thứ ba.
 - Các nhà cung cấp dịch vụ có thể xử lý một số dữ liệu kỹ thuật khi bạn truy cập nền tảng, chẳng hạn như thông tin kết nối hoặc nhật ký hệ thống. Việc lưu trữ cụ thể phụ thuộc vào chính sách của từng nhà cung cấp.
 - Nếu bạn vô tình đưa tên thật, địa chỉ, số điện thoại, tài khoản mạng xã hội hoặc thông tin cá nhân khác vào bài viết, người đọc vẫn có thể nhận ra bạn.
-- Khi tìm kiếm GIF, nội dung tìm kiếm sẽ được gửi đến dịch vụ GIPHY.
 - Một số tùy chọn giao diện và trạng thái sử dụng được lưu trực tiếp trên trình duyệt của bạn.
 
 Vì vậy, hãy suy nghĩ kỹ trước khi chia sẻ thông tin cá nhân, dù đó là thông tin của bạn hay của người khác.
@@ -45,8 +44,6 @@ Không phải chủ đề nào cũng dễ dàng nhận được sự đồng tì
 Với những vấn đề nhạy cảm hoặc dễ gây tranh cãi, bạn hãy cân nhắc cách diễn đạt và cung cấp thêm ngữ cảnh cần thiết để người đọc hiểu đúng điều bạn muốn chia sẻ.
 
 Bạn vẫn có thể phản biện, phê bình hoặc đưa ra quan điểm khác biệt. Chỉ cần nhớ rằng chúng ta đang trao đổi về vấn đề, chứ không phải tìm cách công kích người đưa ra ý kiến.
-
-**Tự do chia sẻ là quyền của mỗi người, và sử dụng quyền đó một cách có trách nhiệm cũng quan trọng không kém.**
 
 ### 3. Gửi confession
 
@@ -125,7 +122,7 @@ Mọi góp ý đều được trân trọng. Tuy nhiên, việc tiếp nhận, x
 
 ### 8. Yêu cầu xoá confession
 
-Đôi khi, bạn có thể muốn gỡ bỏ một confession đã đăng vì một lý do nào đó. Nếu gặp trường hợp này, bạn có thể gửi yêu cầu thông qua chức năng **Gửi Confession**.
+Đôi khi, bạn có thể muốn gỡ bỏ một confession đã đăng vì một lý do nào đó. Nếu gặp trường hợp này, bạn có thể gửi yêu cầu thông qua chức năng **Gửi góp ý**.
 
 Để chúng mình có thể tìm đúng bài viết và xem xét yêu cầu, bạn vui lòng cung cấp:
 
