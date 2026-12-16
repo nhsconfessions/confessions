@@ -76,7 +76,7 @@ function syncAnnouncementNumbers(announcements, confessions) {
 export default function App() {
   const BAN_DIALOG = {
     icon: "fa-solid fa-ban",
-    title: "Bạn đã bị ban",
+    title: "Bạn đã bị chặn",
     message:
       "Bạn không thể truy cập NHSC Confessions.",
     reason: "Vi phạm nội quy cộng đồng.",
