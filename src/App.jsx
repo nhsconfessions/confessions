@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import MarkdownIt from "markdown-it";
-import { LIKED_KEY, MAX_LENGTH } from "./constants";
+import { DEVICE_ID_KEY, LIKED_KEY, MAX_LENGTH } from "./constants";
 import { formatDate, readStoredLikes } from "./utils";
 import { supabase } from "./supabase";
 import Announcements from "./components/Announcements";
@@ -74,6 +74,110 @@ function syncAnnouncementNumbers(announcements, confessions) {
 }
 
 export default function App() {
+  const BAN_DIALOG = {
+    icon: "fa-solid fa-ban",
+    title: "Bạn đã bị ban",
+    message:
+      "Bạn không thể truy cập NHSC Confessions.",
+    reason: "Vi phạm nội quy cộng đồng.",
+    deviceIdLabel: "Device ID",
+    note: "Đây là quyết định cuối cùng của quản trị viên confession, chịu thôi."
+  };
+
+  const NEW_DEVICE_BANNED_VALUE = false;
+
+  const createUuid = () => {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+      const random = (Math.random() * 16) | 0;
+      const value = char === "x" ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    });
+  };
+
+  const getOrCreateDeviceId = () => {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = createUuid();
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch {
+      return null;
+    }
+  };
+
+  const isBannedValue = (value) =>
+    value === true || value === 1 || value === "1" || value === "t";
+
+  const [deviceStatus, setDeviceStatus] = useState("checking");
+  const [deviceId, setDeviceId] = useState("");
+  const [banReason, setBanReason] = useState("");
+  const deviceInsertRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkDevice = async () => {
+      const id = getOrCreateDeviceId();
+
+      if (!id) {
+        if (!cancelled) setDeviceStatus("allowed");
+        return;
+      }
+
+      if (!cancelled) setDeviceId(id);
+
+      try {
+        const { data, error } = await supabase
+          .from("device_list")
+          .select("banned, ban_reason")
+          .eq("device_id", id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (cancelled) return;
+
+        if (data) {
+          setBanReason(
+            typeof data.ban_reason === "string" ? data.ban_reason.trim() : ""
+          );
+          setDeviceStatus(isBannedValue(data.banned) ? "banned" : "allowed");
+          return;
+        }
+
+        setBanReason("");
+
+        if (!deviceInsertRef.current) {
+          deviceInsertRef.current = true;
+          const { error: insertError } = await supabase
+            .from("device_list")
+            .insert({
+              device_id: id,
+              banned: NEW_DEVICE_BANNED_VALUE
+            });
+
+          if (insertError) {
+            console.error("Device register error:", insertError);
+          }
+        }
+
+        if (!cancelled) setDeviceStatus("allowed");
+      } catch (checkError) {
+        console.error("Device check error:", checkError);
+        if (!cancelled) setDeviceStatus("allowed");
+      }
+    };
+
+    checkDevice();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+
   const [theme, setTheme] = useState(() =>
     localStorage.getItem("nhs_theme") === "dark" ? "dark" : "light"
   );
@@ -355,6 +459,8 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (deviceStatus !== "allowed") return;
+
     const query = normalizeQuery(search);
     const dateQuery = normalizeQuery(dateSearch);
 
@@ -372,7 +478,8 @@ export default function App() {
   }, [
     search,
     dateSearch,
-    reloadList
+    reloadList,
+    deviceStatus
   ]);
 
   const loadMore = useCallback(async () => {
@@ -419,6 +526,7 @@ export default function App() {
   }, [hasMore, fetchConfessionPage]);
 
   const refreshLoaded = useCallback(async () => {
+    if (deviceStatus !== "allowed") return;
     const requestId = ++requestIdRef.current;
     const { query, dateQuery } = activeQueryRef.current;
     const currentlyLoaded = Math.max(PAGE_SIZE, offsetRef.current);
@@ -463,9 +571,10 @@ export default function App() {
     } catch (refreshError) {
       console.error("Refresh error:", refreshError);
     }
-  }, [fetchConfessionPage, fetchAnnouncements]);
+  }, [fetchConfessionPage, fetchAnnouncements, deviceStatus]);
 
   useEffect(() => {
+    if (deviceStatus !== "allowed") return;
     let cancelled = false;
     let timer = null;
 
@@ -494,7 +603,7 @@ export default function App() {
       }
       document.removeEventListener("visibilitychange", visibilityHandler);
     };
-  }, [refreshLoaded]);
+  }, [refreshLoaded, deviceStatus]);
 
   const fetchComments = useCallback(async uuid => {
     try {
@@ -537,6 +646,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (deviceStatus !== "allowed") return;
     const channel = supabase
       .channel("public-confessions")
       .on(
@@ -578,7 +688,7 @@ export default function App() {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [refreshLoaded, fetchComments]);
+  }, [refreshLoaded, fetchComments, deviceStatus]);
 
   const like = useCallback(
     async uuid => {
@@ -833,7 +943,8 @@ export default function App() {
     try {
       const { error: submitError } = await supabase.from("confessions").insert({
         content: value,
-        status: "pending"
+        status: "pending",
+        device_id: getOrCreateDeviceId()
       });
 
       if (submitError) {
@@ -1012,6 +1123,34 @@ export default function App() {
     },
     [scrollToAndHighlightConfession]
   );
+
+  if (deviceStatus === "banned") {
+    return (
+      <div
+        className="device_ban_overlay"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="device_ban_title"
+        aria-describedby="device_ban_message"
+      >
+        <div className="device_ban_dialog">
+          <div className="device_ban_icon">
+            <i className={BAN_DIALOG.icon} />
+          </div>
+          <h2 id="device_ban_title">{BAN_DIALOG.title}</h2>
+          <p id="device_ban_message">{BAN_DIALOG.message}</p>
+          <p className="device_ban_reason">
+            <strong>Lý do:</strong> {banReason || BAN_DIALOG.reason}
+          </p>
+          <div className="device_ban_device_id">
+            <span>{BAN_DIALOG.deviceIdLabel}</span>
+            <code>{deviceId}</code>
+          </div>
+          <p className="device_ban_note">{BAN_DIALOG.note}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

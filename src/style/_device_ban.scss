@@ -1,0 +1,94 @@
+@use "variables" as *;
+
+.device_ban_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  @include flex-center;
+  padding: $space-4;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.device_ban_dialog {
+  @include surface-card;
+  width: 100%;
+  max-width: 440px;
+  padding: $space-7 $space-6;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  h2 {
+    color: var(--text-main);
+    font-size: 1.35rem;
+    margin-bottom: $space-3;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  .device_ban_reason {
+    margin-top: $space-2;
+    padding: $space-3;
+    background: var(--surface-subtle);
+    border: $border-width solid var(--card-border);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+
+    strong {
+      color: $primary-color;
+    }
+  }
+
+  .device_ban_device_id {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: $space-4;
+    padding: $space-3;
+    background: var(--surface-subtle);
+    border: $border-width solid var(--card-border);
+    border-radius: var(--radius-md);
+    text-align: left;
+
+    span {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    code {
+      color: var(--text-main);
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      word-break: break-all;
+      user-select: all;
+    }
+  }
+}
+
+.device_ban_icon {
+  @include flex-center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto $space-4;
+  border-radius: 50%;
+  background: rgba(244, 63, 94, 0.12);
+  color: $primary-color;
+  font-size: 1.75rem;
+}
+
+.device_ban_note {
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: $border-width dashed var(--card-border);
+  font-size: 0.85rem;
+}
