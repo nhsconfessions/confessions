@@ -66,15 +66,17 @@ export default function ConfessionModal({
               <span className="heart_count">{confession.likes || 0}</span>
             </button>
 
-            <span className="comment_count_badge">
-              💬 {confession.commentCount || 0} bình luận
-            </span>
+            {!important && (
+              <span className="comment_count_badge">
+                💬 {confession.commentCount || 0} bình luận
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* RIGHT BOX: Comment Section */}
-      <div className="modal_box comments_pane">
+      {/* Important confessions do not expose a comments interface. */}
+      {!important && <div className="modal_box comments_pane">
         <div className="comments_pane_header">
           <div className="comments_pane_title">
             <i className="fa-solid fa-comments" />
@@ -99,7 +101,7 @@ export default function ConfessionModal({
             isModalPane={true}
           />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

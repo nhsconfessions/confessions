@@ -238,10 +238,21 @@
       padding: 24px;
       justify-content: space-between;
 
-      &.announcement_box .confession_title {
-        background: var(--announcement-chip-bg);
-        color: var(--announcement-chip-color);
-        border-color: var(--announcement-chip-border);
+      &.announcement_box {
+        flex: 0 0 75%;
+        max-width: 75%;
+        margin: 0 auto;
+
+        .confession_title {
+          background: var(--announcement-chip-bg);
+          color: var(--announcement-chip-color);
+          border-color: var(--announcement-chip-border);
+        }
+
+        .pane_close_btn {
+          display: flex;
+          position: static;
+        }
       }
 
       .modal_pane_header {
@@ -389,10 +400,16 @@
       flex-direction: column;
       justify-content: space-between;
 
-      &.announcement_box .confession_title {
-        background: var(--announcement-chip-bg);
-        color: var(--announcement-chip-color);
-        border-color: var(--announcement-chip-border);
+      &.announcement_box {
+        flex: 1;
+        max-width: 100%;
+        margin: 0;
+
+        .confession_title {
+          background: var(--announcement-chip-bg);
+          color: var(--announcement-chip-color);
+          border-color: var(--announcement-chip-border);
+        }
       }
 
       .modal_pane_header {

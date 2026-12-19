@@ -497,6 +497,12 @@ export default function App() {
   }, [refreshLoaded]);
 
   const fetchComments = useCallback(async uuid => {
+    // Important confessions never load comments, even if legacy rows exist.
+    const target = [...confessions, ...announcements].find(
+      item => String(item.uuid) === String(uuid)
+    );
+    if (target?.status === "important") return;
+
     try {
       const { data, error: commentsError } = await supabase.rpc("get_comments", {
         p_uuid: uuid
@@ -534,7 +540,7 @@ export default function App() {
       console.error("Comments request failed:", commentsError);
       throw commentsError;
     }
-  }, []);
+  }, [confessions, announcements]);
 
   useEffect(() => {
     const channel = supabase
@@ -650,7 +656,10 @@ export default function App() {
   );
 
   const addComment = useCallback(
-    async (uuid, { text, gifId } = {}) => {
+    async (uuid, { text, gifId, status } = {}) => {
+      // Do not send comment content or GIF IDs for important confessions.
+      if (status === "important") return false;
+
       const value = String(text || "").trim();
       const selectedGifId = String(gifId || "").trim();
 

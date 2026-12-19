@@ -75,16 +75,18 @@ export default function ConfessionCard({
           <span className="heart_count">{confession.likes || 0}</span>
         </button>
 
-        <button
-          type="button"
-          className="comment_toggle"
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpen(confession.uuid);
-          }}
-        >
-          💬 Bình luận ({confession.commentCount || 0})
-        </button>
+        {!important && (
+          <button
+            type="button"
+            className="comment_toggle"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen(confession.uuid);
+            }}
+          >
+            💬 Bình luận ({confession.commentCount || 0})
+          </button>
+        )}
       </div>
     </div>
   );
