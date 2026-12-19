@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import MarkdownIt from "markdown-it";
-import { LIKED_KEY, MAX_LENGTH } from "./constants";
+import { LIKED_KEY, MAX_LENGTH, SUPABASE_ANON_KEY } from "./constants";
 import { formatDate, readStoredLikes } from "./utils";
 import { supabase } from "./supabase";
 import Announcements from "./components/Announcements";
@@ -871,11 +871,22 @@ export default function App() {
     setFeedbackError("");
 
     try {
-      const { error: feedbackSubmitError } =
-        await supabase.from("feedback").insert({ content: value });
+      const { data, error: feedbackSubmitError } =
+        await supabase.functions.invoke("submit-feedback", {
+          headers: {
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          },
+          body: { content: value }
+        });
 
       if (feedbackSubmitError) {
         throw feedbackSubmitError;
+      }
+
+      if (!data?.success) {
+        throw new Error("Feedback submission was unsuccessful.");
       }
 
       setFeedback("");
