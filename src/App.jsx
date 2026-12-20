@@ -90,6 +90,11 @@ export default function App() {
   const [feedback, setFeedback] = useState("");
   const [feedbackError, setFeedbackError] = useState("");
   const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [report, setReport] = useState("");
+  const [reportError, setReportError] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null);
   const [content, setContent] = useState("");
   const [mainEmojiOpen, setMainEmojiOpen] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -110,6 +115,9 @@ export default function App() {
   const expandedIdRef = useRef(expandedId);
   const mainEmojiRef = useRef(null);
   const headerMenuRef = useRef(null);
+  const pendingDeepLinkRef = useRef(null);
+  const deepLinkHandledRef = useRef(false);
+  const pendingScrollUuidRef = useRef(null);
   const activeQueryRef = useRef({
     query: "",
     dateQuery: ""
@@ -117,6 +125,50 @@ export default function App() {
 
   useEffect(() => {
     expandedIdRef.current = expandedId;
+  }, [expandedId]);
+
+  // Parse deep-link path: /confessions/<uuid> (also restore after GH Pages 404 redirect)
+  useEffect(() => {
+    const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+    let path = window.location.pathname || "";
+
+    try {
+      const redirected = sessionStorage.getItem("spa_redirect_path");
+      if (redirected) {
+        sessionStorage.removeItem("spa_redirect_path");
+        path = redirected.split("?")[0].split("#")[0] || path;
+        window.history.replaceState(null, "", redirected);
+      }
+    } catch (_) {
+      /* ignore */
+    }
+
+    if (base && path.startsWith(base)) {
+      path = path.slice(base.length);
+    }
+    path = path.replace(/^\/+|\/+$/g, "");
+    const segment = path.split("/")[0] || "";
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (segment && uuidPattern.test(segment)) {
+      pendingDeepLinkRef.current = segment.toLowerCase();
+    }
+  }, []);
+
+  // Keep browser URL in sync with opened confession
+  useEffect(() => {
+    const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "") || "";
+    if (expandedId) {
+      const nextUrl = `${base}/${expandedId}`;
+      if (window.location.pathname !== nextUrl) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    } else if (!pendingDeepLinkRef.current || deepLinkHandledRef.current) {
+      const nextUrl = `${base}/` || "/";
+      if (window.location.pathname !== nextUrl && window.location.pathname !== base) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
   }, [expandedId]);
 
   useEffect(() => {
@@ -129,14 +181,14 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const isModalOpen = Boolean(expandedId || readmeOpen || feedbackOpen);
+    const isModalOpen = Boolean(expandedId || readmeOpen || feedbackOpen || reportOpen);
     document.documentElement.classList.toggle("confession-modal-open", isModalOpen);
     document.body.classList.toggle("confession-modal-open", isModalOpen);
     return () => {
       document.documentElement.classList.remove("confession-modal-open");
       document.body.classList.remove("confession-modal-open");
     };
-  }, [expandedId, readmeOpen, feedbackOpen]);
+  }, [expandedId, readmeOpen, feedbackOpen, reportOpen]);
 
   useEffect(() => {
     if (!readmeOpen) setTocOpen(false);
@@ -145,6 +197,10 @@ export default function App() {
   useEffect(() => {
     const handleGlobalKeyDown = (event) => {
       if (event.key === "Escape") {
+        if (reportOpen) {
+          setReportOpen(false);
+          return;
+        }
         if (expandedId) setExpandedId(null);
         if (readmeOpen) setReadmeOpen(false);
         if (feedbackOpen) setFeedbackOpen(false);
@@ -154,7 +210,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [expandedId, readmeOpen, feedbackOpen, mainEmojiOpen, headerMenuOpen]);
+  }, [expandedId, readmeOpen, feedbackOpen, reportOpen, mainEmojiOpen, headerMenuOpen]);
 
   useEffect(() => {
     if (!mainEmojiOpen) return;
@@ -911,6 +967,103 @@ export default function App() {
     }
   };
 
+  const getShareUrl = useCallback((uuid) => {
+    const origin = window.location.origin;
+    const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+    return `${origin}${base}/${uuid}`;
+  }, []);
+
+  const shareConfession = useCallback(
+    async (confession) => {
+      const url = getShareUrl(confession.uuid);
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const input = document.createElement("input");
+          input.value = url;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand("copy");
+          document.body.removeChild(input);
+        }
+        return true;
+      } catch (err) {
+        console.error("Copy share link failed:", err);
+        window.prompt("Sao chép liên kết chia sẻ:", url);
+        return false;
+      }
+    },
+    [getShareUrl]
+  );
+
+  const openReportModal = useCallback((confession) => {
+    if (confession?.status === "important") return;
+    setReportTarget(confession);
+    setReport("");
+    setReportError("");
+    setReportOpen(true);
+  }, []);
+
+  const submitReport = async (event) => {
+    event.preventDefault();
+
+    const value = report.trim();
+
+    if (!value) {
+      setReportError("Vui lòng nhập lý do báo cáo.");
+      return;
+    }
+
+    if (value.length > MAX_LENGTH) {
+      setReportError(`Nội dung quá dài, giới hạn tối đa là ${MAX_LENGTH} ký tự.`);
+      return;
+    }
+
+    setReportLoading(true);
+    setReportError("");
+
+    const numberLabel = String(reportTarget?.number || 0).padStart(3, "0");
+    const reportPayload = [
+      `[REPORT] Confession #${numberLabel}`,
+      `uuid: ${reportTarget?.uuid || ""}`,
+      "",
+      value
+    ].join("\n");
+
+    try {
+      const { data, error: reportSubmitError } =
+        await supabase.functions.invoke("submit-feedback", {
+          headers: {
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          },
+          body: { content: reportPayload }
+        });
+
+      if (reportSubmitError) {
+        throw reportSubmitError;
+      }
+
+      if (!data?.success) {
+        throw new Error("Report submission was unsuccessful.");
+      }
+
+      setReport("");
+      setReportError("");
+      setReportOpen(false);
+      setReportTarget(null);
+
+      alert("Cảm ơn bạn! Báo cáo đã được gửi thành công.");
+    } catch (reportSubmitError) {
+      console.error("Lỗi gửi báo cáo:", reportSubmitError);
+      setReportError("Không thể gửi báo cáo. Vui lòng thử lại sau.");
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
   const expandedConfession = useMemo(() => {
     if (!expandedId) return null;
     return (
@@ -945,13 +1098,32 @@ export default function App() {
 
       if (!inList && hasMore) {
         const targetAnnouncement = announcements.find(a => String(a.uuid) === idStr);
-        if (targetAnnouncement?.time) {
+        let targetTime = targetAnnouncement?.time;
+
+        if (!targetTime) {
+          try {
+            const { data: targetRow } = await supabase
+              .from("confessions")
+              .select("created_at")
+              .eq("uuid", idStr)
+              .in("status", ["approved", "important"])
+              .maybeSingle();
+            targetTime = targetRow?.created_at;
+            if (!targetTime) {
+              setExpandedId(null);
+            }
+          } catch (err) {
+            console.error("Error fetching confession timestamp for scroll:", err);
+          }
+        }
+
+        if (targetTime) {
           try {
             const { count } = await supabase
               .from("confessions")
               .select("uuid", { count: "exact", head: true })
               .in("status", ["approved", "important"])
-              .gte("created_at", targetAnnouncement.time);
+              .gte("created_at", targetTime);
 
             const neededLimit = Math.max(PAGE_SIZE, (count || 0) + 15);
             const page = await fetchConfessionPage({
@@ -965,6 +1137,8 @@ export default function App() {
             offsetRef.current = page.rows.length;
             setTotalCount(page.total);
             setHasMore(offsetRef.current < page.total);
+            pendingScrollUuidRef.current = idStr;
+            return;
           } catch (err) {
             console.error("Error loading confession for scroll:", err);
           }
@@ -1002,10 +1176,7 @@ export default function App() {
           Math.round(rowStartOffset + cardTopInDateBlock - (window.innerHeight - cardHeight) / 2)
         );
 
-        window.scrollTo({
-          top: targetY,
-          behavior: "smooth"
-        });
+        virtualizer.scrollToIndex(rowIndex, { align: "center", behavior: "smooth" });
 
         let attempts = 0;
         const checkInterval = setInterval(() => {
@@ -1032,6 +1203,25 @@ export default function App() {
     },
     [scrollToAndHighlightConfession]
   );
+
+  // After list loads, open + scroll to deep-linked confession
+  useEffect(() => {
+    const pendingScroll = pendingScrollUuidRef.current;
+    if (pendingScroll && confessions.some(c => String(c.uuid) === pendingScroll)) {
+      pendingScrollUuidRef.current = null;
+      scrollToAndHighlightConfession(pendingScroll);
+    }
+  }, [confessions, scrollToAndHighlightConfession]);
+
+  useEffect(() => {
+    if (initialLoading || deepLinkHandledRef.current) return;
+    const target = pendingDeepLinkRef.current;
+    if (!target) return;
+
+    deepLinkHandledRef.current = true;
+    setExpandedId(target);
+    scrollToAndHighlightConfession(target);
+  }, [initialLoading, confessions, announcements, scrollToAndHighlightConfession]);
 
   return (
     <>
@@ -1322,6 +1512,8 @@ export default function App() {
           onLike={like}
           onComment={addComment}
           fetchComments={fetchComments}
+          onShare={shareConfession}
+          onReport={openReportModal}
         />
       )}
 
@@ -1482,6 +1674,88 @@ export default function App() {
             ) : (
               <>
                 <span>Gửi</span>
+                <i className="fa-solid fa-paper-plane" />
+              </>
+            )}
+          </button>
+        </form>
+      </Modal>
+
+      <Modal
+        open={reportOpen}
+        onClose={() => {
+          setReportOpen(false);
+          setReportTarget(null);
+        }}
+        className="feedback_modal_content report_modal_content"
+      >
+        <button
+          type="button"
+          className="close_readme_btn"
+          title="Đóng bảng báo cáo"
+          aria-label="Đóng bảng báo cáo"
+          onClick={() => {
+            setReportOpen(false);
+            setReportTarget(null);
+          }}
+        >
+          <i className="fa-solid fa-xmark" />
+        </button>
+
+        <h2>
+          <i
+            className="fa-solid fa-flag"
+            style={{
+              color: "var(--accent-color)"
+            }}
+          />{" "}
+          Báo cáo confession
+        </h2>
+
+        {reportTarget && (
+          <p className="report_target_label">
+            Confession #{String(reportTarget.number || 0).padStart(3, "0")}
+          </p>
+        )}
+
+        <form
+          className="feedback_form"
+          autoComplete="off"
+          onSubmit={submitReport}
+        >
+          <label htmlFor="report_input">
+            Lý do báo cáo
+          </label>
+
+          <textarea
+            id="report_input"
+            rows="5"
+            maxLength={MAX_LENGTH}
+            placeholder="Mô tả lý do bạn muốn báo cáo confession này..."
+            value={report}
+            onChange={event => {
+              setReport(event.target.value);
+              setReportError("");
+            }}
+          />
+
+          <p id="report_error">
+            {reportError}
+          </p>
+
+          <button
+            type="submit"
+            id="report_submit_btn"
+            disabled={reportLoading}
+          >
+            {reportLoading ? (
+              <>
+                <i className="fa-solid fa-spinner fa-spin" />{" "}
+                Đang gửi...
+              </>
+            ) : (
+              <>
+                <span>Gửi báo cáo</span>
                 <i className="fa-solid fa-paper-plane" />
               </>
             )}

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { formatTime } from "../utils";
 import CommentSection from "./CommentSection";
 
@@ -9,8 +9,11 @@ export default function ConfessionModal({
   onLike,
   onComment,
   fetchComments,
+  onShare,
+  onReport,
 }) {
   const important = confession.status === "important";
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -21,6 +24,20 @@ export default function ConfessionModal({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
+
+  useEffect(() => {
+    setShareCopied(false);
+  }, [confession.uuid]);
+
+  const handleShare = async () => {
+    if (typeof onShare === "function") {
+      const ok = await onShare(confession);
+      if (ok) {
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      }
+    }
+  };
 
   return (
     <div
@@ -36,15 +53,39 @@ export default function ConfessionModal({
           <div className="confession_title">
             {important ? "🚨 " : ""}Confession #{String(confession.number || 0).padStart(3, "0")}
           </div>
-          <button
-            type="button"
-            className="close_modal_btn pane_close_btn"
-            title="Đóng"
-            aria-label="Đóng"
-            onClick={onClose}
-          >
-            <i className="fa-solid fa-xmark" />
-          </button>
+          <div className="modal_pane_header_actions">
+            <button
+              type="button"
+              className={`share_btn${shareCopied ? " copied" : ""}`}
+              title={shareCopied ? "Đã sao chép liên kết" : "Chia sẻ confession"}
+              aria-label={shareCopied ? "Đã sao chép liên kết" : "Chia sẻ confession"}
+              onClick={handleShare}
+            >
+              <i className={`fa-solid ${shareCopied ? "fa-check" : "fa-share-nodes"}`} />
+            </button>
+
+            {!important && (
+              <button
+                type="button"
+                className="report_btn"
+                title="Báo cáo confession"
+                aria-label="Báo cáo confession"
+                onClick={() => typeof onReport === "function" && onReport(confession)}
+              >
+                <i className="fa-solid fa-flag" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="close_modal_btn pane_close_btn"
+              title="Đóng"
+              aria-label="Đóng"
+              onClick={onClose}
+            >
+              <i className="fa-solid fa-xmark" />
+            </button>
+          </div>
         </div>
 
         <div className="confession_content modal_content_scroll">
