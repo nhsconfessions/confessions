@@ -1111,9 +1111,6 @@ export default function App() {
             targetTime = targetRow?.created_at;
             if (!targetTime) {
               setExpandedId(null);
-              const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-              window.location.replace(`${base}/404.html`);
-              return;
             }
           } catch (err) {
             console.error("Error fetching confession timestamp for scroll:", err);
