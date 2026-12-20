@@ -134,6 +134,21 @@
       (function () {
         var base = "/confessions";
         var path = window.location.pathname || "/";
+        var uuidDeepLink = /^\/confessions\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/?$/i;
+
+        if (uuidDeepLink.test(path)) {
+          try {
+            sessionStorage.setItem(
+              "spa_redirect_path",
+              path + window.location.search + window.location.hash
+            );
+          } catch (_) {
+            /* ignore */
+          }
+          window.location.replace(base + "/");
+          return;
+        }
+
         var targetUrl = path.indexOf(base) === 0 ? base + "/" : "/";
 
         document.getElementById("missing_path").textContent = window.location.href;
