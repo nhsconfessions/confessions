@@ -4,6 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 - NHSC Confessions</title>
+    <script>
+      (function () {
+        var base = "/confessions";
+        var path = window.location.pathname || "/";
+        var uuidDeepLink = /^\/confessions\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/?$/i;
+
+        if (uuidDeepLink.test(path)) {
+          try {
+            sessionStorage.setItem(
+              "spa_redirect_path",
+              path + window.location.search + window.location.hash
+            );
+          } catch (_) {
+            /* ignore */
+          }
+          window.location.replace(base + "/");
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
       :root {
