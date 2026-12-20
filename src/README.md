@@ -85,7 +85,7 @@ Bạn có thể:
 
 - Viết bình luận để chia sẻ suy nghĩ hoặc trao đổi với người khác.
 - Sử dụng emoji để thể hiện cảm xúc.
-- Chọn và gửi GIF thông qua tính năng tích hợp GIPHY.
+- Chọn và gửi GIF thông qua tính năng tích hợp.
 - Theo dõi các bình luận và thời gian đăng của chúng.
 
 #### Những nguyên tắc cần nhớ khi bình luận:
@@ -98,17 +98,36 @@ Bạn có thể:
 
 Một cuộc thảo luận không cần mọi người có cùng quan điểm mới trở nên có ý nghĩa. Đôi khi, biết lắng nghe một góc nhìn khác cũng là điều rất đáng quý.
 
-### 6. Thông báo và confession quan trọng
+### 6. Chia sẻ và báo cáo confession
 
-Đôi khi sẽ có những bài viết hoặc thông tin cần được mọi người chú ý hơn.
+#### Chia sẻ confession
 
-Các confession được quản trị viên đánh dấu là quan trọng sẽ xuất hiện trong khu vực thông báo nổi bật, giúp bạn dễ dàng nhận biết và theo dõi.
+Bạn có thể chia sẻ một confession cụ thể với người khác bằng liên kết trực tiếp:
+
+- Mở chi tiết confession.
+- Nhấn nút **Chia sẻ** (biểu tượng chia sẻ).
+- Liên kết sẽ được sao chép vào bộ nhớ tạm.
+- Gửi liên kết đó cho người khác. Khi mở, họ sẽ được đưa thẳng đến confession đó.
+
+#### Báo cáo confession
+
+Nếu bạn thấy nội dung vi phạm nguyên tắc cộng đồng (xúc phạm, quấy rối, tiết lộ thông tin cá nhân, spam, v.v.), bạn có thể gửi báo cáo:
+
+- Mở chi tiết confession.
+- Nhấn nút **Báo cáo** (biểu tượng cờ).
+- Nhập lý do báo cáo một cách rõ ràng, cụ thể.
+- Gửi báo cáo.
+
+**Lưu ý:**
+
+- Việc gửi báo cáo không đồng nghĩa với việc bài viết chắc chắn bị gỡ ngay lập tức.
+- Không lạm dụng tính năng báo cáo để quấy rối hoặc spam.
 
 ### 7. Gửi góp ý và báo lỗi
 
 NHSC Confessions luôn có thể tốt hơn, và những góp ý từ bạn là một phần quan trọng giúp chúng mình cải thiện nền tảng.
 
-Nếu có ý tưởng mới, phát hiện lỗi hoặc muốn chia sẻ điều gì đó về trải nghiệm sử dụng, bạn có thể chọn chức năng **Gửi góp ý**.
+Nếu có ý tưởng mới, phát hiện lỗi hoặc muốn chia sẻ điều gì đó về trải nghiệm sử dụng, bạn có thể **Gửi góp ý**.
 
 Bạn có thể gửi góp ý về:
 
@@ -120,32 +139,7 @@ Bạn có thể gửi góp ý về:
 
 Mọi góp ý đều được trân trọng. Tuy nhiên, việc tiếp nhận, xem xét và phản hồi sẽ phụ thuộc vào quá trình xử lý của quản trị viên.
 
-### 8. Yêu cầu xoá confession
-
-Đôi khi, bạn có thể muốn gỡ bỏ một confession đã đăng vì một lý do nào đó. Nếu gặp trường hợp này, bạn có thể gửi yêu cầu thông qua chức năng **Gửi góp ý**.
-
-Để chúng mình có thể tìm đúng bài viết và xem xét yêu cầu, bạn vui lòng cung cấp:
-
-- **ID confession:** Mã số của bài viết bạn muốn yêu cầu xoá.
-- **Thời gian đăng bài:** Thời điểm bài viết được đăng, nếu bạn còn nhớ.
-- **Lý do yêu cầu xoá:** Một lời giải thích ngắn gọn về lý do bạn muốn gỡ bài.
-
-#### Ví dụ
-
-`Yêu cầu xoá: Confession #367, thời gian: 9:11 ngày 26/7, lý do: ...`
-
-Bạn có thể trình bày theo cách tương tự, miễn là thông tin đủ rõ ràng để quản trị viên xác định được bài viết.
-
-#### Một số lưu ý nhỏ
-
-- Hãy kiểm tra kỹ ID và thời gian đăng bài trước khi gửi để tránh nhầm lẫn.
-- Không sử dụng chức năng này để quấy rối, gây áp lực hoặc cố tình can thiệp vào confession của người khác.
-- Không gửi yêu cầu giả mạo, sai sự thật hoặc spam yêu cầu xoá.
-- Mỗi yêu cầu sẽ được xem xét dựa trên tình huống cụ thể.
-
-**Việc gửi yêu cầu không đồng nghĩa với việc confession chắc chắn sẽ bị xoá.** Quản trị viên sẽ xem xét thông tin được cung cấp và quyết định hướng xử lý phù hợp.
-
-### 9. Trách nhiệm và nguyên tắc sử dụng
+### 8. Trách nhiệm và nguyên tắc sử dụng
 
 Để NHSC Confessions luôn là một nơi chia sẻ tích cực, chúng mình mong mỗi người dùng cùng lưu ý một vài điều:
 

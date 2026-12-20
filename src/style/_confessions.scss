@@ -465,16 +465,12 @@
       .modal_pane_header {
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: space-between;
         margin-bottom: 8px;
-
-
       }
 
       .pane_close_btn {
-        position: absolute;
-        top: 14px;
-        right: 14px;
+        position: static;
         display: flex !important;
         z-index: 1000;
       }
