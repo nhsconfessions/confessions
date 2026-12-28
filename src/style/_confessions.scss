@@ -288,12 +288,19 @@
       padding: 24px;
       justify-content: space-between;
 
+      .confession_title.important_title {
+        background: var(--announcement-chip-bg);
+        color: var(--announcement-chip-color);
+        border-color: var(--announcement-chip-border);
+      }
+
       &.announcement_box {
         flex: 0 0 75%;
         max-width: 75%;
         margin: 0 auto;
 
-        .confession_title {
+        .confession_title,
+        .confession_title.important_title {
           background: var(--announcement-chip-bg);
           color: var(--announcement-chip-color);
           border-color: var(--announcement-chip-border);
@@ -455,7 +462,8 @@
         max-width: 100%;
         margin: 0;
 
-        .confession_title {
+        .confession_title,
+        .confession_title.important_title {
           background: var(--announcement-chip-bg);
           color: var(--announcement-chip-color);
           border-color: var(--announcement-chip-border);

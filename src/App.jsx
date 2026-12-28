@@ -277,7 +277,7 @@ export default function App() {
             "uuid, created_at, content, status, likes, comment_count, last_updated",
             { count: "exact" }
           )
-          .in("status", ["approved", "important"])
+          .in("status", ["approved", "important", "important_cmt"])
           .order("created_at", { ascending: false })
           .range(offset, offset + limit - 1);
 
@@ -333,7 +333,7 @@ export default function App() {
         comment_count,
         last_updated
       `)
-      .eq("status", "important")
+      .in("status", ["important", "important_cmt"])
       .order("created_at", { ascending: false });
 
     if (announcementError) throw announcementError;
@@ -344,7 +344,7 @@ export default function App() {
         const { count } = await supabase
           .from("confessions")
           .select("uuid", { count: "exact", head: true })
-          .in("status", ["approved", "important"])
+          .in("status", ["approved", "important", "important_cmt"])
           .lte("created_at", item.created_at);
         return normalizeConfession({
           ...item,
@@ -1106,7 +1106,7 @@ export default function App() {
               .from("confessions")
               .select("created_at")
               .eq("uuid", idStr)
-              .in("status", ["approved", "important"])
+              .in("status", ["approved", "important", "important_cmt"])
               .maybeSingle();
             targetTime = targetRow?.created_at;
             if (!targetTime) {
@@ -1122,7 +1122,7 @@ export default function App() {
             const { count } = await supabase
               .from("confessions")
               .select("uuid", { count: "exact", head: true })
-              .in("status", ["approved", "important"])
+              .in("status", ["approved", "important", "important_cmt"])
               .gte("created_at", targetTime);
 
             const neededLimit = Math.max(PAGE_SIZE, (count || 0) + 15);

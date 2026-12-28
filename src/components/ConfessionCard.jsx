@@ -9,7 +9,8 @@ export default function ConfessionCard({
   onOpen,
   onLike
 }) {
-  const important = confession.status === "important";
+  const important = ["important", "important_cmt"].includes(confession.status);
+  const commentsDisabled = confession.status === "important";
   const [showReadMore, setShowReadMore] = useState(confession.content.length > 120);
   const contentRef = useRef(null);
 
@@ -75,7 +76,7 @@ export default function ConfessionCard({
           <span className="heart_count">{confession.likes || 0}</span>
         </button>
 
-        {!important && (
+        {!commentsDisabled && (
           <button
             type="button"
             className="comment_toggle"

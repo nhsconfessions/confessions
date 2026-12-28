@@ -12,7 +12,8 @@ export default function ConfessionModal({
   onShare,
   onReport,
 }) {
-  const important = confession.status === "important";
+  const important = ["important", "important_cmt"].includes(confession.status);
+  const commentsDisabled = confession.status === "important";
   const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
@@ -47,10 +48,9 @@ export default function ConfessionModal({
       aria-label={`Chi tiết confession #${confession.number || 0}`}
       onClick={(e) => e.stopPropagation()}
     >
-      {/* LEFT BOX: Confession details */}
-      <div className={`modal_box confession_pane${important ? " announcement_box" : ""}`}>
+      <div className={`modal_box confession_pane${commentsDisabled ? " announcement_box" : ""}`}>
         <div className="modal_pane_header">
-          <div className="confession_title">
+          <div className={`confession_title${important ? " important_title" : ""}`}>
             {important ? "🚨 " : ""}Confession #{String(confession.number || 0).padStart(3, "0")}
           </div>
           <div className="modal_pane_header_actions">
@@ -107,7 +107,7 @@ export default function ConfessionModal({
               <span className="heart_count">{confession.likes || 0}</span>
             </button>
 
-            {!important && (
+            {!commentsDisabled && (
               <span className="comment_count_badge">
                 💬 {confession.commentCount || 0} bình luận
               </span>
@@ -116,8 +116,7 @@ export default function ConfessionModal({
         </div>
       </div>
 
-      {/* Important confessions do not expose a comments interface. */}
-      {!important && <div className="modal_box comments_pane">
+      {!commentsDisabled && <div className="modal_box comments_pane">
         <div className="comments_pane_header">
           <div className="comments_pane_title">
             <i className="fa-solid fa-comments" />
