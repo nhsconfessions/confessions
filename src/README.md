@@ -111,7 +111,7 @@ Bạn có thể chia sẻ một confession cụ thể với người khác thôn
 
 #### Báo cáo confession
 
-Nếu bạn phát hiện nội dung vi phạm nguyên tắc cộng đồng (như đã nêu tại [Mục 2 – Về nội dung bài viết]), bạn có thể gửi báo cáo:
+Nếu bạn phát hiện nội dung vi phạm nguyên tắc cộng đồng (như đã nêu tại [2. Về nội dung bài viết]), bạn có thể gửi báo cáo:
 
 - Mở trang chi tiết confession.
 - Nhấn nút **Báo cáo** (biểu tượng lá cờ).

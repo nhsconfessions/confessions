@@ -1731,7 +1731,7 @@ export default function App() {
             id="report_input"
             rows="5"
             maxLength={MAX_LENGTH}
-            placeholder="Mô tả lý do bạn muốn báo cáo confession này..."
+            placeholder="Hãy nhập lý do báo cáo confession này, chi tiết nhất có thể"
             value={report}
             onChange={event => {
               setReport(event.target.value);
